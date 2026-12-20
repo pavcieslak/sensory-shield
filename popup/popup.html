@@ -18,7 +18,7 @@
         </div>
         <div>
           <h1>SensoryShield</h1>
-          <p class="subtitle">AuDHD Visual Filter & Calm Browsing</p>
+          <p class="subtitle">Visual Filter &amp; Calm Browsing</p>
         </div>
       </div>
       <div class="status-badge" id="status-badge">Active</div>
@@ -37,17 +37,31 @@
     </div>
 
     <!-- Navigation Tabs -->
-    <div class="tab-nav">
-      <button class="tab-btn active" data-tab="tab-sensory" id="btn-tab-sensory">
-        🎛️ Sensory Controls
+    <div class="tab-nav" role="tablist" aria-label="SensoryShield sections">
+      <button class="tab-btn active" data-tab="tab-sensory" id="btn-tab-sensory" role="tab" aria-selected="true" aria-controls="tab-sensory">
+        Sensory Controls
       </button>
-      <button class="tab-btn" data-tab="tab-keywords" id="btn-tab-keywords">
-        🏷️ Filter Keywords
+      <button class="tab-btn" data-tab="tab-keywords" id="btn-tab-keywords" role="tab" aria-selected="false" aria-controls="tab-keywords">
+        Filter Keywords
       </button>
     </div>
 
     <!-- Tab 1: Sensory Controls -->
-    <div class="tab-pane active" id="tab-sensory">
+    <div class="tab-pane active" id="tab-sensory" role="tabpanel" aria-labelledby="btn-tab-sensory">
+      <!-- Quick Presets & Display Mode -->
+      <div class="quick-bar">
+        <div class="segmented-group" role="group" aria-label="Filter presets">
+          <button type="button" class="seg-btn" data-preset="light">Light</button>
+          <button type="button" class="seg-btn" data-preset="balanced">Balanced</button>
+          <button type="button" class="seg-btn" data-preset="calm">Calm Focus</button>
+        </div>
+        <div class="segmented-group" role="group" aria-label="Filter display mode">
+          <button type="button" class="seg-btn mode-btn" data-mode="hide">Hide</button>
+          <button type="button" class="seg-btn mode-btn" data-mode="blur">Blur</button>
+          <button type="button" class="seg-btn mode-btn" data-mode="collapse">Collapse</button>
+        </div>
+      </div>
+
       <div class="toggle-list">
         <div class="toggle-row">
           <div class="toggle-meta">
@@ -128,6 +142,39 @@
 
         <div class="toggle-row">
           <div class="toggle-meta">
+            <span class="label-text">Hide Sponsored Posts</span>
+            <span class="hint-text">Removes ads and paid partnerships on Facebook</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle-sponsored">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-meta">
+            <span class="label-text">Hide Suggested Posts</span>
+            <span class="hint-text">Clears "Suggested for you" algorithmic noise</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle-suggested">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-meta">
+            <span class="label-text">Hide Gossip &amp; Clickbait</span>
+            <span class="hint-text">Filters celebrity drama and tabloid headlines</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle-gossip">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-meta">
             <span class="label-text">Time Anchor (30m)</span>
             <span class="hint-text">Subtle break & breathing checkpoint</span>
           </div>
@@ -140,16 +187,21 @@
     </div>
 
     <!-- Tab 2: Filter Keywords -->
-    <div class="tab-pane" id="tab-keywords">
+    <div class="tab-pane" id="tab-keywords" role="tabpanel" aria-labelledby="btn-tab-keywords">
       <div class="keywords-panel">
         <div class="section-header">
-          <span class="panel-subtitle">Manage blocked terms & creators</span>
-          <button id="btn-reset-keywords" class="btn-ghost" title="Reset to default terms">Reset Defaults</button>
+          <span class="panel-subtitle">Blocked terms &amp; creators</span>
+          <div class="header-actions">
+            <button type="button" id="btn-export-keywords" class="btn-ghost" title="Export settings to JSON">Export</button>
+            <button type="button" id="btn-import-keywords" class="btn-ghost" title="Import settings from JSON">Import</button>
+            <input type="file" id="input-import-file" accept=".json,application/json" hidden>
+            <button type="button" id="btn-reset-keywords" class="btn-ghost" title="Reset to default terms">Reset</button>
+          </div>
         </div>
         
         <form id="form-add-keyword" class="keyword-input-group">
-          <input type="text" id="input-keyword" placeholder="Add custom keyword or creator..." autocomplete="off">
-          <button type="submit" class="btn-add">+</button>
+          <input type="text" id="input-keyword" placeholder="Add keyword or creator..." aria-label="Add keyword or creator" autocomplete="off">
+          <button type="submit" class="btn-add" aria-label="Add keyword">+</button>
         </form>
 
         <div class="keyword-chips-container" id="keyword-chips">
@@ -164,13 +216,13 @@
         Quietly blocked: <span id="stat-count">0</span> items
       </div>
       <div class="support-box">
-        <span>🌱 Support the tool & off-grid build:</span>
-        <a href="https://buymeacoffee.com/pavcieslakm" target="_blank" rel="noopener noreferrer" class="support-link">
-          buymeacoffee.com/pavcieslakm
+        <span>If you want to support me, find me here:</span>
+        <a href="https://lucmedia.pl" target="_blank" rel="noopener noreferrer" class="support-link">
+          lucmedia.pl
         </a>
       </div>
       <div class="version-tag">
-        v1.0.0 • 100% Local-First &amp; Private
+        v1.2.0 • 100% Local-First &amp; Private
       </div>
     </footer>
   </div>

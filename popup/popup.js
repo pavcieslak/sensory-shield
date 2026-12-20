@@ -17,10 +17,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     btn.addEventListener("click", () => {
       const targetTabId = btn.getAttribute("data-tab");
       
-      tabBtns.forEach(b => b.classList.remove("active"));
+      tabBtns.forEach(b => {
+        b.classList.remove("active");
+        b.setAttribute("aria-selected", "false");
+      });
       tabPanes.forEach(p => p.classList.remove("active"));
 
       btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
       const targetPane = document.getElementById(targetTabId);
       if (targetPane) {
         targetPane.classList.add("active");
@@ -36,6 +40,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   const toggleCalmTitles = document.getElementById("toggle-calm-titles");
   const toggleDesaturate = document.getElementById("toggle-desaturate");
   const toggleComments = document.getElementById("toggle-comments");
+  const toggleSponsored = document.getElementById("toggle-sponsored");
+  const toggleSuggested = document.getElementById("toggle-suggested");
+  const toggleGossip = document.getElementById("toggle-gossip");
   const toggleTimeAnchor = document.getElementById("toggle-time-anchor");
 
   // Keyword Elements
@@ -43,6 +50,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   const inputKeyword = document.getElementById("input-keyword");
   const keywordChipsContainer = document.getElementById("keyword-chips");
   const btnResetKeywords = document.getElementById("btn-reset-keywords");
+  const btnExportKeywords = document.getElementById("btn-export-keywords");
+  const btnImportKeywords = document.getElementById("btn-import-keywords");
+  const inputImportFile = document.getElementById("input-import-file");
+  const presetBtns = document.querySelectorAll("[data-preset]");
+  const modeBtns = document.querySelectorAll("[data-mode]");
   const statCount = document.getElementById("stat-count");
 
   // Fetch initial settings from chrome.storage.local
@@ -56,6 +68,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     normalizeTitles: true,
     desaturateThumbnails: false,
     hideComments: true,
+    filterMode: "hide",
+    hideSponsored: true,
+    hideSuggested: true,
+    hideGossip: true,
     timeAnchorEnabled: false,
     timeAnchorMinutes: 30,
     blockedKeywords: [],
@@ -72,6 +88,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     toggleCalmTitles.checked = !!settings.normalizeTitles;
     toggleDesaturate.checked = !!settings.desaturateThumbnails;
     toggleComments.checked = !!settings.hideComments;
+    toggleSponsored.checked = settings.hideSponsored !== false;
+    toggleSuggested.checked = settings.hideSuggested !== false;
+    toggleGossip.checked = settings.hideGossip !== false;
     toggleTimeAnchor.checked = !!settings.timeAnchorEnabled;
 
     if (settings.enabled) {
@@ -81,6 +100,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       statusBadge.textContent = "Paused";
       statusBadge.classList.add("disabled");
     }
+
+    const currentMode = settings.filterMode || "hide";
+    modeBtns.forEach((btn) => {
+      const active = btn.getAttribute("data-mode") === currentMode;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
 
     statCount.textContent = String((settings.stats && settings.stats.totalHidden) ? settings.stats.totalHidden : 0);
     renderChips();
@@ -109,11 +135,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       const textSpan = document.createElement("span");
       textSpan.textContent = text;
 
-      const removeBtn = document.createElement("span");
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
       removeBtn.className = "chip-remove";
       removeBtn.setAttribute("title", "Remove keyword");
-      removeBtn.setAttribute("role", "button");
-      removeBtn.setAttribute("tabindex", "0");
+      removeBtn.setAttribute("aria-label", `Remove ${text}`);
       removeBtn.textContent = "×";
 
       removeBtn.addEventListener("click", () => {
@@ -177,6 +203,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     saveSettings();
   });
 
+  toggleSponsored.addEventListener("change", (e) => {
+    settings.hideSponsored = e.target.checked;
+    saveSettings();
+  });
+
+  toggleSuggested.addEventListener("change", (e) => {
+    settings.hideSuggested = e.target.checked;
+    saveSettings();
+  });
+
+  toggleGossip.addEventListener("change", (e) => {
+    settings.hideGossip = e.target.checked;
+    saveSettings();
+  });
+
   toggleTimeAnchor.addEventListener("change", (e) => {
     settings.timeAnchorEnabled = e.target.checked;
     saveSettings();
@@ -200,6 +241,121 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
+  // Quick Presets (v1.2.0)
+  const PRESETS = {
+    light: {
+      hideShorts: true,
+      muteNotificationBadges: true,
+      blockAutoplayHover: false,
+      normalizeTitles: false,
+      desaturateThumbnails: false,
+      hideComments: false,
+      dimSidebar: false,
+      hideSponsored: true,
+      hideSuggested: false,
+      hideGossip: false,
+      timeAnchorEnabled: false
+    },
+    balanced: {
+      hideShorts: true,
+      muteNotificationBadges: true,
+      blockAutoplayHover: true,
+      normalizeTitles: true,
+      desaturateThumbnails: false,
+      hideComments: false,
+      dimSidebar: false,
+      hideSponsored: true,
+      hideSuggested: true,
+      hideGossip: true,
+      timeAnchorEnabled: false
+    },
+    calm: {
+      hideShorts: true,
+      muteNotificationBadges: true,
+      blockAutoplayHover: true,
+      normalizeTitles: true,
+      desaturateThumbnails: true,
+      hideComments: true,
+      dimSidebar: true,
+      hideSponsored: true,
+      hideSuggested: true,
+      hideGossip: true,
+      timeAnchorEnabled: true
+    }
+  };
+
+  presetBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-preset");
+      if (PRESETS[key]) {
+        settings = { ...settings, ...PRESETS[key] };
+        presetBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        saveSettings();
+      }
+    });
+  });
+
+  // Display Mode buttons: hide | blur | collapse
+  modeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mode = btn.getAttribute("data-mode");
+      if (mode === "hide" || mode === "blur" || mode === "collapse") {
+        settings.filterMode = mode;
+        saveSettings();
+      }
+    });
+  });
+
+  // Export keywords & settings as JSON
+  if (btnExportKeywords) {
+    btnExportKeywords.addEventListener("click", () => {
+      const payload = {
+        app: "SensoryShield",
+        version: "1.2.0",
+        exportedAt: new Date().toISOString(),
+        filterMode: settings.filterMode || "hide",
+        blockedKeywords: settings.blockedKeywords || [],
+        customKeywords: settings.customKeywords || []
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "sensoryshield-keywords.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  // Import keywords & settings from JSON
+  if (btnImportKeywords && inputImportFile) {
+    btnImportKeywords.addEventListener("click", () => inputImportFile.click());
+    inputImportFile.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (Array.isArray(parsed.blockedKeywords)) {
+          settings.blockedKeywords = parsed.blockedKeywords.filter((k) => typeof k === "string" && k.trim());
+        }
+        if (Array.isArray(parsed.customKeywords)) {
+          settings.customKeywords = parsed.customKeywords.filter((k) => typeof k === "string" && k.trim());
+        }
+        if (parsed.filterMode === "hide" || parsed.filterMode === "blur" || parsed.filterMode === "collapse") {
+          settings.filterMode = parsed.filterMode;
+        }
+        saveSettings();
+      } catch (err) {
+        console.warn("SensoryShield import failed:", err);
+      } finally {
+        inputImportFile.value = "";
+      }
+    });
+  }
+
   // Reset to default keyword list
   btnResetKeywords.addEventListener("click", () => {
     const DEFAULT_KEYWORDS = [
@@ -207,7 +363,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       "hot girl", "dating advice", "dating coach", "alpha female", "baddie",
       "cosplay babe", "egirl", "nsfw", "cleavage", "feet", "waifu", "kpop idol fancam",
       "sugar baby", "hypergamy", "asmr girlfriend", "pov girlfriend", "boudoir",
-      "twerk", "glamour", "swimwear", "shein haul", "micro bikini"
+      "twerk", "glamour", "swimwear", "shein haul", "micro bikini",
+      "strój kąpielowy", "stroj kapielowy", "bielizna", "półnaga", "gorące fotki",
+      "sesja w bikini", "dekolt", "wyzywające zdjęcia", "nagie zdjęcia"
     ];
     settings.blockedKeywords = [...DEFAULT_KEYWORDS];
     settings.customKeywords = [];

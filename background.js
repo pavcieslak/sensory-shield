@@ -21,13 +21,21 @@ const DEFAULT_SETTINGS = {
   hideComments: true,
   timeAnchorEnabled: false,
   timeAnchorMinutes: 30,
+  // Filter display mode: "hide" | "blur" | "collapse"
+  filterMode: "hide",
+  // Facebook Feed Filters
+  hideSponsored: true,
+  hideSuggested: true,
+  hideGossip: true,
   // Custom Filters
   blockedKeywords: [
     "bikini", "lingerie", "haul", "try on", "thirst", "model", "onlyfans",
     "hot girl", "dating advice", "dating coach", "alpha female", "baddie",
     "cosplay babe", "egirl", "nsfw", "cleavage", "feet", "waifu", "kpop idol fancam",
     "sugar baby", "hypergamy", "asmr girlfriend", "pov girlfriend", "boudoir",
-    "twerk", "glamour", "swimwear", "shein haul", "micro bikini"
+    "twerk", "glamour", "swimwear", "shein haul", "micro bikini",
+    "strój kąpielowy", "stroj kapielowy", "bielizna", "półnaga", "gorące fotki",
+    "sesja w bikini", "dekolt", "wyzywające zdjęcia", "nagie zdjęcia"
   ],
   customKeywords: [],
   stats: {
@@ -60,6 +68,23 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       settings.stats.totalHidden += (message.count || 1);
       chrome.storage.local.set({ sensoryShieldSettings: settings });
     });
+    sendResponse({ status: "ok" });
+  } else if (message && message.type === "ADD_CUSTOM_KEYWORD") {
+    const raw = typeof message.keyword === "string" ? message.keyword.trim() : "";
+    if (raw) {
+      const lower = raw.toLowerCase();
+      chrome.storage.local.get("sensoryShieldSettings", (data) => {
+        const settings = data.sensoryShieldSettings || DEFAULT_SETTINGS;
+        settings.customKeywords = settings.customKeywords || [];
+        const exists =
+          settings.customKeywords.some((k) => String(k).toLowerCase().trim() === lower) ||
+          (settings.blockedKeywords || []).some((k) => String(k).toLowerCase().trim() === lower);
+        if (!exists) {
+          settings.customKeywords.push(lower);
+          chrome.storage.local.set({ sensoryShieldSettings: settings });
+        }
+      });
+    }
     sendResponse({ status: "ok" });
   }
   return true;

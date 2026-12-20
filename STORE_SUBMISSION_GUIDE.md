@@ -1,4 +1,4 @@
-# 📋 Chrome Web Store Submission Cheat Sheet
+﻿# 📋 Chrome Web Store Submission Cheat Sheet
 
 Use these exact copy-paste ready answers in your **Chrome Web Store Developer Dashboard** to breeze through the review process without red flags.
 
@@ -7,14 +7,14 @@ Use these exact copy-paste ready answers in your **Chrome Web Store Developer Da
 ## 1. Store Listing Tab
 
 ### Item Name:
-`SensoryShield - AuDHD Visual Filter & Declutter`
+`SensoryShield - Visual Filter & Calm Browsing`
 
 ### Summary (Short Description - max 132 chars):
-`Sensory-friendly visual filter & declutter tool optimized for AuDHD comfort on YouTube & Facebook.`
+`Sensory-friendly visual filter & declutter tool designed for comfort on YouTube & Facebook.`
 
 ### Detailed Description:
 ```markdown
-SensoryShield is a client-side visual filter and sensory declutter extension designed specifically for AuDHD (Autism + ADHD) individuals, neurodivergent users, and anyone experiencing visual sensory hyper-reactivity.
+SensoryShield is a client-side visual filter and sensory declutter extension designed specifically for (Autism + ADHD) individuals, neurodivergent users, and anyone experiencing visual sensory hyper-reactivity.
 
 🌿 KEY FEATURES:
 • Silent Element Collapse: Smoothly and completely hides target clickbait, thumbnails, and overstimulating images without jarring layout shifts or flashing.
@@ -35,7 +35,7 @@ SensoryShield is a client-side visual filter and sensory declutter extension des
 ## 2. Privacy Tab (Crucial for Rapid Approval)
 
 ### Single Purpose Description:
-> "Filters visual stimuli, clickbait thumbnails, and distracting UI elements on YouTube and Facebook to reduce sensory overload for neurodivergent and AuDHD users."
+> "Filters visual stimuli, clickbait thumbnails, and distracting UI elements on YouTube and Facebook to reduce sensory overload for neurodivergent and users."
 
 ### Permission Justification:
 * **`storage`**:

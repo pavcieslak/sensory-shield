@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "SensoryShield - AuDHD Visual Filter & Declutter",
-  "version": "1.0.0",
-  "description": "A sensory-friendly visual filter and declutter tool optimized for AuDHD visual comfort on YouTube and Facebook.",
+  "name": "SensoryShield - Visual Filter & Calm Browsing",
+  "version": "1.2.0",
+  "description": "A friendly, local-first heuristic visual filter and declutter tool for calmer browsing on YouTube and Facebook.",
   "permissions": [
     "storage"
   ],

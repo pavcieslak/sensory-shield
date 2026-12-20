@@ -1,4 +1,4 @@
-Add-Type -AssemblyName System.Drawing
+﻿Add-Type -AssemblyName System.Drawing
 
 $width = 1280
 $height = 800
@@ -46,7 +46,7 @@ $tabBorderPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(5
 
 # Left Hero Column
 $g.DrawString('SensoryShield', $titleFont, $sageBrush, 65, 55)
-$g.DrawString('AuDHD Visual Filter & Cognitive Declutter', $subFont, $whiteBrush, 65, 110)
+$g.DrawString('Visual Filter & Cognitive Declutter', $subFont, $whiteBrush, 65, 110)
 $g.DrawString('A local-first browser extension for YouTube & Facebook sensory comfort.', $leadFont, $mutedBrush, 65, 145)
 
 $heroBullets = @(
@@ -84,7 +84,7 @@ $g.FillRectangle($cardBrush, $cardX, $cardY, $cardW, $cardH)
 $g.DrawRectangle($borderPen, $cardX, $cardY, $cardW, $cardH)
 
 $g.DrawString('SensoryShield', $itemTitleFont, $whiteBrush, $cardX + 22, $cardY + 16)
-$g.DrawString('AuDHD Visual Filter & Calm Browsing', $cardDescFont, $mutedBrush, $cardX + 22, $cardY + 36)
+$g.DrawString('Visual Filter & Calm Browsing', $cardDescFont, $mutedBrush, $cardX + 22, $cardY + 36)
 
 # Status Badge
 $badgeBg = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(27, 56, 43))
@@ -138,7 +138,7 @@ foreach ($p in $popupFeatures) {
 }
 
 # Footer
-$g.DrawString('🌱 Help fund woodlands: buymeacoffee.com/pavcieslakm', $cardDescFont, $sageBrush, $cardX + 24, $cardY + $cardH - 30)
+$g.DrawString('If you want to support me, find me here: lucmedia.pl', $cardDescFont, $sageBrush, $cardX + 24, $cardY + $cardH - 30)
 
 $outDir = $PSScriptRoot
 $outPng = Join-Path $outDir 'sensory-shield-screenshot-1280x800.png'

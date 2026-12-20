@@ -1,8 +1,8 @@
-# SensoryShield — AuDHD Visual Filter & Declutter
+﻿# SensoryShield — Visual Filter & Calm Browsing
 
-SensoryShield is a Chrome extension (Manifest V3) that makes **YouTube** and **Facebook** calmer and more predictable. It is built for AuDHD and other neurodivergent users, and for anyone who finds busy feeds visually overwhelming: it quietly hides overstimulating clickbait, removes motion and urgency cues, and softens the interface.
+SensoryShield is a Chrome extension (Manifest V3) that makes **YouTube** and **Facebook** calmer and more predictable. It is built for and other neurodivergent users, and for anyone who finds busy feeds visually overwhelming: it quietly hides overstimulating clickbait, removes motion and urgency cues, and softens the interface.
 
-**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/sensoryshield-audhd-visua/llcplpakmehklmdkgckokafjlgikmgbg)**
+**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/sensoryshield-Calm Browsing-visua/llcplpakmehklmdkgckokafjlgikmgbg)**
 
 ![SensoryShield screenshot](assets/sensory-shield-screenshot-1280x800.png)
 

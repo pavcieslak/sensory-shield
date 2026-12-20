@@ -16,6 +16,10 @@ window.SensoryShield = window.SensoryShield || {
     hideComments: true,
     timeAnchorEnabled: false,
     timeAnchorMinutes: 30,
+    filterMode: "hide",
+    hideSponsored: true,
+    hideSuggested: true,
+    hideGossip: true,
     blockedKeywords: [],
     customKeywords: []
   },
@@ -127,7 +131,7 @@ window.SensoryShield = window.SensoryShield || {
     return text;
   },
 
-  // Subtle Time Anchor (AuDHD Time-Blindness Support)
+  // Subtle Time Anchor (Focus & Break Support)
   setupTimeAnchor() {
     if (this.timeAnchorTimer) {
       clearInterval(this.timeAnchorTimer);
@@ -191,11 +195,87 @@ window.SensoryShield = window.SensoryShield || {
     return this.compiledRegex.test(text.toLowerCase());
   },
 
-  collapseElement(element, reason = "") {
-    if (!element || element.classList.contains("sensory-shield-collapsed")) return;
-    
-    element.classList.add("sensory-shield-collapsed");
+  collapseElement(element, reason = "", meta = {}) {
+    if (!element) return;
+    if (element.getAttribute("data-sensory-shield-dismissed") === "1") return;
+    if (
+      element.classList.contains("sensory-shield-collapsed") ||
+      element.classList.contains("sensory-shield-blurred") ||
+      element.classList.contains("sensory-shield-mode-collapse")
+    ) {
+      return;
+    }
+
+    const mode = this.settings.filterMode || "hide";
     element.setAttribute("data-sensory-shield-blocked", reason || "filtered");
+
+    if (mode === "hide") {
+      element.classList.add("sensory-shield-collapsed");
+    } else {
+      const cls = mode === "collapse" ? "sensory-shield-mode-collapse" : "sensory-shield-blurred";
+      element.classList.add(cls);
+      const pos = window.getComputedStyle(element).position;
+      if (pos === "static") {
+        element.style.position = "relative";
+      }
+
+      const overlay = document.createElement("div");
+      overlay.className = "sensory-shield-overlay";
+      overlay.setAttribute("role", "region");
+      overlay.setAttribute("aria-label", "Filtered content");
+
+      const info = document.createElement("div");
+      info.className = "sensory-shield-overlay-info";
+
+      const title = document.createElement("span");
+      title.className = "sensory-shield-overlay-title";
+      title.textContent = "SensoryShield";
+
+      const desc = document.createElement("span");
+      desc.className = "sensory-shield-overlay-reason";
+      desc.textContent = reason ? `Filtered: ${reason}` : "Content filtered";
+
+      info.appendChild(title);
+      info.appendChild(desc);
+
+      const actions = document.createElement("div");
+      actions.className = "sensory-shield-overlay-actions";
+
+      const showBtn = document.createElement("button");
+      showBtn.type = "button";
+      showBtn.className = "sensory-shield-btn";
+      showBtn.textContent = "Show anyway";
+      showBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        element.setAttribute("data-sensory-shield-dismissed", "1");
+        element.classList.remove("sensory-shield-blurred", "sensory-shield-mode-collapse");
+        overlay.remove();
+      });
+      actions.appendChild(showBtn);
+
+      const author = meta && typeof meta.author === "string" ? meta.author.trim() : "";
+      if (author && author.length >= 2) {
+        const blockBtn = document.createElement("button");
+        blockBtn.type = "button";
+        blockBtn.className = "sensory-shield-btn sensory-shield-btn-muted";
+        blockBtn.textContent = "Block author";
+        blockBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          try {
+            chrome.runtime.sendMessage({ type: "ADD_CUSTOM_KEYWORD", keyword: author });
+          } catch (err) {
+            // Ignored if runtime port closes
+          }
+          blockBtn.textContent = "Blocked";
+          blockBtn.disabled = true;
+        });
+        actions.appendChild(blockBtn);
+      }
+
+      overlay.appendChild(info);
+      overlay.appendChild(actions);
+      element.appendChild(overlay);
+    }
 
     try {
       chrome.runtime.sendMessage({ type: "INCREMENT_BLOCKED_COUNT", count: 1 });
@@ -211,7 +291,12 @@ window.SensoryShield = window.SensoryShield || {
       if (!this.settings.enabled) return;
       const elements = document.querySelectorAll(itemSelector);
       elements.forEach(el => {
-        if (!el.classList.contains("sensory-shield-collapsed")) {
+        if (
+          !el.classList.contains("sensory-shield-collapsed") &&
+          !el.classList.contains("sensory-shield-blurred") &&
+          !el.classList.contains("sensory-shield-mode-collapse") &&
+          el.getAttribute("data-sensory-shield-dismissed") !== "1"
+        ) {
           checkCallback(el);
         }
       });
